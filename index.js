@@ -1,4 +1,5 @@
 
+const express = require("express");
 const {
   Client,
   GatewayIntentBits,
@@ -6,6 +7,17 @@ const {
   Routes,
   SlashCommandBuilder
 } = require("discord.js");
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+app.get("/", (req, res) => {
+  res.send("BadgeFarmer Bot is running!");
+});
+
+app.listen(PORT, () => {
+  console.log(`Web server running on port ${PORT}`);
+});
 
 const token = process.env.DISCORD_TOKEN;
 const clientId = process.env.CLIENT_ID;
@@ -21,15 +33,15 @@ const client = new Client({
 const commands = [
   new SlashCommandBuilder()
     .setName("ping")
-    .setDescription("Kiểm tra bot"),
+    .setDescription("Check bot"),
 
   new SlashCommandBuilder()
     .setName("status")
-    .setDescription("Xem trạng thái bot"),
+    .setDescription("Bot status"),
 
   new SlashCommandBuilder()
     .setName("help")
-    .setDescription("Xem hướng dẫn sử dụng")
+    .setDescription("Show commands")
 ].map(command => command.toJSON());
 
 client.once("ready", async () => {
@@ -42,9 +54,9 @@ client.once("ready", async () => {
       Routes.applicationCommands(clientId),
       { body: commands }
     );
-    console.log("Slash commands registered!");
+    console.log("Commands registered!");
   } catch (error) {
-    console.error("Command registration failed:", error);
+    console.error(error);
   }
 });
 
@@ -52,19 +64,17 @@ client.on("interactionCreate", async interaction => {
   if (!interaction.isChatInputCommand()) return;
 
   if (interaction.commandName === "ping") {
-    await interaction.reply("🏓 Pong! Bot đang hoạt động.");
+    await interaction.reply("🏓 Pong!");
   }
 
   if (interaction.commandName === "status") {
     await interaction.reply(
-      `🟢 Online\nPing: ${client.ws.ping}ms\nServers: ${client.guilds.cache.size}`
+      `🟢 Online | Ping: ${client.ws.ping}ms`
     );
   }
 
   if (interaction.commandName === "help") {
-    await interaction.reply(
-      "📋 Lệnh bot:\n/ping — Kiểm tra bot\n/status — Trạng thái\n/help — Trợ giúp"
-    );
+    await interaction.reply("/ping\n/status\n/help");
   }
 });
 
